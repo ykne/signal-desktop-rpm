@@ -1,0 +1,49 @@
+name: Watch official Signal Desktop .deb
+
+# Signal publishes stable .debs about weekly, mostly Wed/Thu 12:00-24:00 UTC.
+on:
+  schedule:
+    - cron: '17 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare repo and spec versions
+        id: check
+        run: |
+          latest=$(./update.sh latest)
+          current=$(sed -n 's/^Version:[[:space:]]*//p' signal-desktop.spec | head -1)
+          echo "Signal repo: $latest, spec: $current"
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)
+          if [ "$latest" != "$current" ] && [ "$newest" = "$latest" ]; then
+            echo "new=$latest" >> "$GITHUB_OUTPUT"
+            echo "### New Signal Desktop release: $latest (spec at $current)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### No new release (spec $current, repo $latest)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Verify the new .deb
+        if: steps.check.outputs.new
+        run: ./update.sh fetch --version "${{ steps.check.outputs.new }}" --sourcedir "$RUNNER_TEMP/sources"
+
+      - name: Bump spec, commit and push
+        if: steps.check.outputs.new
+        env:
+          NEW: ${{ steps.check.outputs.new }}
+        run: |
+          ./update.sh bump --version "$NEW"
+          git config user.name ykne
+          git config user.email 6250736+ykne@users.noreply.github.com
+          git commit -am "Update to $NEW"
+          git push
