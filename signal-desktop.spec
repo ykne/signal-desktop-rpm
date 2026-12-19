@@ -2,7 +2,7 @@
 # Get/verify the .deb and update Version/sha256 with ./update.sh
 # https://github.com/ykne/signal-desktop-rpm
 
-%global deb_sha256 26a90231084f189ddde19e3c28df2ac5ef2929c703e3fd078924680b78dd8d15
+%global deb_sha256 83b99e062dc5259871dacd692a069c8f426822845981dab10d0540e0bc32d2a1
 %global appdir /opt/Signal
 
 # Prebuilt binaries: no debuginfo, no stripping or other brp processing
@@ -18,7 +18,7 @@
 %global __requires_exclude ^libffmpeg\\.so.*$
 
 Name:           signal-desktop
-Version:        8.39.2
+Version:        8.39.3
 Release:        1%{?dist}
 Summary:        Private messaging from your desktop
 License:        AGPL-3.0-only
@@ -101,6 +101,9 @@ touch %{appdir}/.signal-postinst || :
 %{_datadir}/polkit-1/actions/org.signalapp.signal-desktop.*.policy
 
 %changelog
+* Sat Dec 19 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.3-1
+- Update to 8.39.3
+
 * Fri Dec 18 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.2-1
 - Update to 8.39.2
 
