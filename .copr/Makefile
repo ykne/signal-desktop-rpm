@@ -18,6 +18,7 @@ srpm:
 	[ -z "$$missing" ] || dnf install -y curl gnupg2 gzip rpm-build; \
 	workdir=$$(mktemp -d); \
 	SPEC="$(abspath $(spec))" ./update.sh fetch --sourcedir "$$workdir/SOURCES"; \
+	cp -p "$(dir $(abspath $(spec)))"*.metainfo.xml "$$workdir/SOURCES/"; \
 	rpmbuild -bs \
 		--define "_topdir $$workdir" \
 		--define "_sourcedir $$workdir/SOURCES" \

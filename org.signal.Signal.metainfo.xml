@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Makes software centers treat the RPM as an application. Same id as the
+     Flathub build, so both show up as two sources of one application. -->
+<component type="desktop-application">
+  <id>org.signal.Signal</id>
+  <name>Signal</name>
+  <summary>Private messaging from your desktop</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="org.signal">
+    <name>Signal Messenger, LLC</name>
+  </developer>
+  <description>
+    <p>
+      Signal Desktop links with Signal on Android or iOS for private,
+      end-to-end encrypted messages, voice calls and video calls. Signal must
+      first be installed on your phone.
+    </p>
+    <p>
+      This RPM is an unofficial repackaging of the official Linux build
+      published by Signal Messenger, LLC, and is not affiliated with or
+      endorsed by Signal.
+    </p>
+  </description>
+  <launchable type="desktop-id">signal-desktop.desktop</launchable>
+  <icon type="stock">signal-desktop</icon>
+  <categories>
+    <category>Network</category>
+    <category>InstantMessaging</category>
+    <category>Chat</category>
+  </categories>
+  <url type="homepage">https://signal.org/</url>
+  <url type="help">https://support.signal.org/</url>
+  <url type="donation">https://signal.org/donate/</url>
+  <url type="bugtracker">https://github.com/ykne/signal-desktop-rpm/issues</url>
+  <url type="vcs-browser">https://github.com/signalapp/Signal-Desktop</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The main window</caption>
+      <image type="source">https://signal.org/assets/images/screenshots/download-desktop-windows.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+</component>

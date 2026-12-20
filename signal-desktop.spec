@@ -19,17 +19,19 @@
 
 Name:           signal-desktop
 Version:        8.39.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Private messaging from your desktop
 License:        AGPL-3.0-only
 URL:            https://signal.org/
 Source0:        https://updates.signal.org/desktop/apt/pool/s/signal-desktop/signal-desktop_%{version}_amd64.deb
+Source1:        org.signal.Signal.metainfo.xml
 ExclusiveArch:  x86_64
 
 BuildRequires:  binutils
 BuildRequires:  tar
 BuildRequires:  xz
 BuildRequires:  desktop-file-utils
+BuildRequires:  appstream
 
 # Loaded with dlopen() or executed, so not found by the ELF dependency generator
 Requires:       libnotify
@@ -81,9 +83,12 @@ for p in %{buildroot}%{appdir}/resources/org.signalapp.*.policy; do
         %{buildroot}%{_datadir}/polkit-1/actions/org.signalapp.signal-desktop.$n.policy
 done
 
+# Lets software centers list the package as an application
+install -Dpm0644 %{SOURCE1} %{buildroot}%{_metainfodir}/org.signal.Signal.metainfo.xml
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/signal-desktop.desktop
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/org.signal.Signal.metainfo.xml
 # The Electron fuses must survive packaging (no stripping/rewriting)
 cmp opt/Signal/signal-desktop %{buildroot}%{appdir}/signal-desktop
 
@@ -99,8 +104,12 @@ touch %{appdir}/.signal-postinst || :
 %{_datadir}/applications/signal-desktop.desktop
 %{_datadir}/icons/hicolor/*/apps/signal-desktop.png
 %{_datadir}/polkit-1/actions/org.signalapp.signal-desktop.*.policy
+%{_metainfodir}/org.signal.Signal.metainfo.xml
 
 %changelog
+* Sat Dec 19 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.3-2
+- Add AppStream metainfo so software centers list Signal as an application
+
 * Sat Dec 19 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.3-1
 - Update to 8.39.3
 
