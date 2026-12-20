@@ -19,7 +19,7 @@
 
 Name:           signal-desktop
 Version:        8.39.3
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Private messaging from your desktop
 License:        AGPL-3.0-only
 URL:            https://signal.org/
@@ -32,7 +32,6 @@ BuildRequires:  tar
 BuildRequires:  xz
 BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
-BuildRequires:  libxml2
 
 # Loaded with dlopen() or executed, so not found by the ELF dependency generator
 Requires:       libnotify
@@ -86,24 +85,10 @@ done
 
 # Lets software centers list the package as an application
 install -Dpm0644 %{SOURCE1} %{buildroot}%{_metainfodir}/org.signal.Signal.metainfo.xml
-# Ship the AppStream catalog entry too: it adds the <pkgname> that ties the
-# application to this RPM. Normally the repo provides it, but Copr cannot for
-# projects on Pulp storage; drop this once it does:
-# https://github.com/fedora-copr/copr/issues/3499
-install -d %{buildroot}%{_datadir}/swcatalog/xml
-{
-    echo '<?xml version="1.0" encoding="UTF-8"?>'
-    echo '<components version="1.0" origin="%{name}-copr">'
-    sed -e '/^<?xml /d' -e 's|^  <id>.*</id>$|&\n  <pkgname>%{name}</pkgname>|' %{SOURCE1}
-    echo '</components>'
-} > %{buildroot}%{_datadir}/swcatalog/xml/%{name}-copr.xml
-chmod 0644 %{buildroot}%{_datadir}/swcatalog/xml/%{name}-copr.xml
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/signal-desktop.desktop
 appstreamcli validate --no-net %{buildroot}%{_metainfodir}/org.signal.Signal.metainfo.xml
-xmllint --noout %{buildroot}%{_datadir}/swcatalog/xml/%{name}-copr.xml
-grep -qx '  <pkgname>%{name}</pkgname>' %{buildroot}%{_datadir}/swcatalog/xml/%{name}-copr.xml
 # The Electron fuses must survive packaging (no stripping/rewriting)
 cmp opt/Signal/signal-desktop %{buildroot}%{appdir}/signal-desktop
 
@@ -120,9 +105,11 @@ touch %{appdir}/.signal-postinst || :
 %{_datadir}/icons/hicolor/*/apps/signal-desktop.png
 %{_datadir}/polkit-1/actions/org.signalapp.signal-desktop.*.policy
 %{_metainfodir}/org.signal.Signal.metainfo.xml
-%{_datadir}/swcatalog/xml/%{name}-copr.xml
 
 %changelog
+* Sun Dec 20 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.3-4
+- Drop the AppStream catalog entry, the metainfo is sufficient
+
 * Sun Dec 20 2026 ykne <6250736+ykne@users.noreply.github.com> - 8.39.3-3
 - Ship an AppStream catalog entry linking the application to the package
 
