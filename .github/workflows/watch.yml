@@ -33,6 +33,12 @@ jobs:
             echo "### No new release (spec $current, repo $latest)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Only when nothing was bumped: a build just triggered by this run would
+      # not be finished yet, and a broken build must not block the next bump.
+      - name: Check that Copr built the current version
+        if: ${{ !steps.check.outputs.new }}
+        run: ./update.sh copr-check
+
       - name: Verify the new .deb
         if: steps.check.outputs.new
         run: ./update.sh fetch --version "${{ steps.check.outputs.new }}" --sourcedir "$RUNNER_TEMP/sources"

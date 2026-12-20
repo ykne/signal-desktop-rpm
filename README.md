@@ -21,7 +21,8 @@ Built in Copr: https://copr.fedorainfracloud.org/coprs/ykner/signal-desktop/
 - `.github/workflows/watch.yml` checks the repository twice a day. When it
   finds a new release, it verifies it, updates `Version`, `deb_sha256` and
   `%changelog` in the spec, and pushes the change. The push triggers the Copr
-  build.
+  build. When there is no new release, the workflow checks that Copr has built
+  the current version (`update.sh copr-check`) and fails if it has not.
 - Copr runs `.copr/Makefile`, which downloads and verifies the `.deb` again,
   and the spec checks the pinned sha256 once more in `%prep`.
 
